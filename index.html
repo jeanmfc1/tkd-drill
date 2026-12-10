@@ -511,7 +511,7 @@ body {
 <header class="header">
   <div class="logo"><span class="logo-dot"></span>TKD Drill Caller</div>
   <div class="header-right">
-    <span class="badge" id="version-badge" title="App version">v1.6</span>
+    <span class="badge" id="version-badge" title="App version">v1.7</span>
     <button class="chip" id="open-tutorial" title="Watch the tutorial">Tutorial</button>
     <button class="chip" id="open-share" title="Share this app">Share</button>
     <span class="badge" id="session-badge">Ready</span>
@@ -522,7 +522,7 @@ body {
   <span id="install-text">Put TKD Drill on your home screen.</span>
   <span class="install-actions">
     <button class="done-btn" id="install-btn">Install</button>
-    <button class="link-btn" id="install-dismiss">Not now</button>
+    <button class="link-btn" id="install-dismiss">No thanks</button>
   </span>
 </div>
 
@@ -724,7 +724,7 @@ body {
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const APP_VERSION = "1.6";
+const APP_VERSION = "1.7";
 const defaults = {
   stances: ["Front stance", "Back stance", "Walking stance", "Horse stance", "Cat stance"],
   blocks:  ["Low block", "High block", "Inside block", "Outside block", "Knife hand block", "X block", "Pressing block"],
@@ -2159,8 +2159,8 @@ el("hand-chips").addEventListener("click", e => {
   window.addEventListener("beforeinstallprompt", e => {
     e.preventDefault(); deferred = e;
     if (dismissed) return;
-    text.innerHTML = "Install <b>TKD Drill</b> on this phone. One tap, no app store.";
-    btn.hidden = false; banner.hidden = false;
+    text.innerHTML = "<b>Install this app?</b> It goes on your home screen. No app store.";
+    btn.textContent = "Yes, install"; btn.hidden = false; banner.hidden = false;
   });
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.MSStream;
   if (isIOS && !dismissed) {
