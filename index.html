@@ -454,6 +454,7 @@ body {
 .share-text ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
 .share-text .muted { color: var(--fg-muted); font-size: 0.82rem; }
 .link-row { display: flex; gap: 6px; }
+.install-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .link-row input {
   flex: 1; min-width: 0; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.78rem;
   padding: 7px 10px; border-radius: 5px; border: 1px solid var(--border); background: var(--surface); color: var(--fg);
@@ -527,7 +528,7 @@ body {
 <header class="header">
   <div class="logo"><span class="logo-dot"></span>TKD Drill Caller</div>
   <div class="header-right">
-    <span class="badge" id="version-badge" title="App version">v1.11</span>
+    <span class="badge" id="version-badge" title="App version">v1.12</span>
     <button class="chip" id="open-tutorial" title="Watch the tutorial">Tutorial</button>
     <button class="chip" id="open-share" title="Share this app">Share</button>
     <span class="badge" id="session-badge">Ready</span>
@@ -722,9 +723,13 @@ body {
           <button class="add-btn" id="copy-url">Copy</button>
         </div>
         <h4>Put it on your phone like an app</h4>
+        <div class="install-row">
+          <button class="done-btn" id="share-install">Install on this device</button>
+          <span id="share-install-note" class="muted">Puts an icon on your home screen. No app store.</span>
+        </div>
         <ul>
-          <li><strong>Android:</strong> open the link and tap <strong>Install</strong> when the app offers it.</li>
-          <li><strong>iPhone:</strong> open the link in Safari, tap the Share button, then "Add to Home Screen". Apple doesn't allow a one-tap install.</li>
+          <li><strong>Android:</strong> tap Install, or answer the question when the app first opens.</li>
+          <li><strong>iPhone:</strong> Apple allows no install button, so in Safari tap the Share button, then "Add to Home Screen".</li>
         </ul>
         <p class="muted">Updates arrive automatically: the link always opens the newest version.</p>
       </div>
@@ -748,7 +753,7 @@ body {
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const APP_VERSION = "1.11";
+const APP_VERSION = "1.12";
 const defaults = {
   stances: ["Front stance", "Back stance", "Walking stance", "Horse stance", "Cat stance"],
   blocks:  ["Low block", "High block", "Inside block", "Outside block", "Knife hand block", "X block", "Pressing block"],
@@ -2131,6 +2136,22 @@ el("open-share").addEventListener("click", () => {
   sharePop.hidden = false;
 });
 el("share-close").addEventListener("click", () => { sharePop.hidden = true; });
+el("share-install").addEventListener("click", async () => {
+  const note = el("share-install-note");
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (standalone) { note.textContent = "Already installed: you're using the installed app now."; return; }
+  const info = window.__installInfo || {};
+  if (window.__installPrompt) {
+    const p = window.__installPrompt; window.__installPrompt = null;
+    p.prompt();
+    const r = await p.userChoice.catch(() => null);
+    note.textContent = r && r.outcome === "accepted" ? "Installed. Look for the icon on your home screen." : "No problem. Tap Install again whenever you like.";
+    return;
+  }
+  if (info.isIOS) note.textContent = info.iosSafari ? "On iPhone: tap the Share button at the bottom of Safari, then \"Add to Home Screen\"." : "On iPhone: open this page in Safari, tap Share, then \"Add to Home Screen\".";
+  else if (info.isAndroid) note.textContent = "Your browser didn't offer the one-tap install. Open the browser menu (three dots) and choose \"Install app\" or \"Add to Home screen\".";
+  else note.textContent = "On a computer: Chrome or Edge show an install icon at the right end of the address bar. Phones get the one-tap prompt.";
+});
 
 // Tutorial video
 const tutPop = el("tutorial-pop"), tutVideo = el("tutorial-video");
@@ -2193,9 +2214,8 @@ el("hand-chips").addEventListener("click", e => {
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   if (standalone) return;
   let dismissed = false;
-  try { dismissed = localStorage.getItem("tkd-drill-install-dismissed") === "1"; } catch (e) {}
+  try { const t = parseInt(localStorage.getItem("tkd-drill-install-dismissed") || "0", 10); dismissed = Date.now() - t < 3 * 86400000; } catch (e) {}
   if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
-  if (dismissed) return;
 
   const ua = navigator.userAgent;
   const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -2204,15 +2224,17 @@ el("hand-chips").addEventListener("click", e => {
   let deferred = null, shown = false;
 
   function ask(html, buttonLabel) {
+    if (dismissed) return;
     text.innerHTML = html;
     if (buttonLabel) { btn.textContent = buttonLabel; btn.hidden = false; } else btn.hidden = true;
     banner.hidden = false; shown = true;
   }
 
   window.addEventListener("beforeinstallprompt", e => {
-    e.preventDefault(); deferred = e;
+    e.preventDefault(); deferred = e; window.__installPrompt = e;
     ask("<b>Install this app?</b> It goes on your home screen, no app store.", "Yes, install");
   });
+  window.__installInfo = { isIOS, iosSafari, isAndroid };
 
   if (isIOS) {
     ask(iosSafari
@@ -2230,7 +2252,7 @@ el("hand-chips").addEventListener("click", e => {
     deferred = null;
     if (r && r.outcome === "accepted") banner.hidden = true;
   });
-  el("install-dismiss").addEventListener("click", () => { banner.hidden = true; try { localStorage.setItem("tkd-drill-install-dismissed", "1"); } catch (e) {} });
+  el("install-dismiss").addEventListener("click", () => { banner.hidden = true; try { localStorage.setItem("tkd-drill-install-dismissed", String(Date.now())); } catch (e) {} });
   window.addEventListener("appinstalled", () => { banner.hidden = true; });
 })();
 
