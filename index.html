@@ -100,6 +100,7 @@ body {
 .header-right .chip { padding: 4px 8px; font-size: 0.66rem; }
 .badge { white-space: nowrap; }
 @media (max-width: 480px) { #version-badge { display: none; } }
+.version-line { font-size: 0.7rem; color: var(--fg-muted); letter-spacing: 0.08em; text-align: right; padding-top: 10px; font-variant-numeric: tabular-nums; }
 .logo-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; }
 .badge {
   font-size: 0.7rem;
@@ -250,7 +251,8 @@ body {
 
 .controls {
   flex-shrink: 0;
-  padding-block: 16px;
+  padding-top: 16px;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -528,7 +530,7 @@ body {
 <header class="header">
   <div class="logo"><span class="logo-dot"></span>TKD Drill Caller</div>
   <div class="header-right">
-    <span class="badge" id="version-badge" title="App version">v1.14</span>
+    <span class="badge" id="version-badge" title="App version">v1.15</span>
     <button class="chip" id="open-tutorial" title="Watch the tutorial">Tutorial</button>
     <button class="chip" id="open-share" title="Share this app">Share</button>
     <span class="badge" id="session-badge">Ready</span>
@@ -670,6 +672,7 @@ body {
       <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" id="play-icon"><polygon points="5,3 19,12 5,21"/></svg>
     </button>
   </div>
+  <div class="version-line" id="version-line">TKD Drill Caller v1.15</div>
 </section>
 
 <div class="sheet" id="picker" hidden>
@@ -754,7 +757,7 @@ body {
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const APP_VERSION = "1.14";
+const APP_VERSION = "1.15";
 const defaults = {
   stances: ["Front stance", "Back stance", "Walking stance", "Horse stance", "Cat stance"],
   blocks:  ["Low block", "High block", "Inside block", "Outside block", "Knife hand block", "X block", "Pressing block"],
@@ -2329,6 +2332,7 @@ const media = (function () {
 (function () {
   const banner = el("update-banner"), text = el("update-text");
   el("version-badge").textContent = "v" + APP_VERSION;
+  el("version-line").textContent = "TKD Drill Caller v" + APP_VERSION;
   let notified = false;
   async function check() {
     if (notified || !/^https?:/.test(location.protocol)) return;
