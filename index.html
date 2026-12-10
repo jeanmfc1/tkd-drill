@@ -438,8 +438,8 @@ body {
 .pop-text { font-size: 0.95rem; line-height: 1.6; color: var(--fg); max-width: 60ch; }
 .pop-editor { min-height: 180px; }
 
-.pop-video { width: min(960px, 100%); }
-.pop-video video { width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: #000; display: block; }
+.pop-video { width: min(520px, 100%); }
+.pop-video video { width: 100%; aspect-ratio: 9 / 16; max-height: 78vh; border-radius: 8px; background: #000; display: block; margin: 0 auto; }
 .muted-note { font-size: 0.8rem; color: var(--fg-muted); }
 
 .share-body { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
@@ -527,7 +527,7 @@ body {
 <header class="header">
   <div class="logo"><span class="logo-dot"></span>TKD Drill Caller</div>
   <div class="header-right">
-    <span class="badge" id="version-badge" title="App version">v1.10</span>
+    <span class="badge" id="version-badge" title="App version">v1.11</span>
     <button class="chip" id="open-tutorial" title="Watch the tutorial">Tutorial</button>
     <button class="chip" id="open-share" title="Share this app">Share</button>
     <span class="badge" id="session-badge">Ready</span>
@@ -748,7 +748,7 @@ body {
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const APP_VERSION = "1.10";
+const APP_VERSION = "1.11";
 const defaults = {
   stances: ["Front stance", "Back stance", "Walking stance", "Horse stance", "Cat stance"],
   blocks:  ["Low block", "High block", "Inside block", "Outside block", "Knife hand block", "X block", "Pressing block"],
