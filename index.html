@@ -504,7 +504,7 @@ body {
 <header class="header">
   <div class="logo"><span class="logo-dot"></span>TKD Drill Caller</div>
   <div class="header-right">
-    <span class="badge" id="version-badge" title="App version">v1.3</span>
+    <span class="badge" id="version-badge" title="App version">v1.4</span>
     <button class="chip" id="open-share" title="Share this app">Share</button>
     <span class="badge" id="session-badge">Ready</span>
   </div>
@@ -695,7 +695,7 @@ body {
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const APP_VERSION = "1.3";
+const APP_VERSION = "1.4";
 const defaults = {
   stances: ["Front stance", "Back stance", "Walking stance", "Horse stance", "Cat stance"],
   blocks:  ["Low block", "High block", "Inside block", "Outside block", "Knife hand block", "X block", "Pressing block"],
@@ -1538,13 +1538,14 @@ const stepBar = el("step-bar"), stepBarFill = el("step-bar-fill");
 
 function showStep(i, onDone) {
   const f = forms[formIndex];
-  const total = f.steps.length;
+  const steps = activeSteps(f);
+  const total = steps.length;
   flashLines();
-  currentStepText = f.steps[i];
+  currentStepText = steps[i];
   lineLeg.textContent = `${f.name}  ·  ${i + 1} of ${total}`;
-  lineTech.textContent = f.steps[i];
+  lineTech.textContent = steps[i];
   stepBarFill.style.width = `${((i + 1) / total) * 100}%`;
-  speak(f.steps[i], onDone);
+  speak(steps[i], onDone);
 }
 
 let ringAnim = null;
@@ -1581,8 +1582,16 @@ function randomCallAt(pos) {
     cur = { ...history[pos].after };
     return history[pos].call;
   }
-  const c = buildCombo();
-  if (!c) return null;
+  let c = null;
+  const prev = history.length ? history[history.length - 1] : null;
+  for (let t = 0; t < 6; t++) {
+    const saved = { ...cur };
+    c = buildCombo();
+    if (!c) return null;
+    const same = prev && JSON.stringify([prev.call.tech, prev.call.stance, prev.call.lead, prev.call.side]) === JSON.stringify([c.tech, c.stance, c.lead, c.side]);
+    if (!same) break;
+    cur = saved;
+  }
   history.push({ call: c, after: { ...cur } });
   histPos = history.length - 1;
   return c;
