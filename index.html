@@ -528,7 +528,7 @@ body {
 <header class="header">
   <div class="logo"><span class="logo-dot"></span>TKD Drill Caller</div>
   <div class="header-right">
-    <span class="badge" id="version-badge" title="App version">v1.13</span>
+    <span class="badge" id="version-badge" title="App version">v1.14</span>
     <button class="chip" id="open-tutorial" title="Watch the tutorial">Tutorial</button>
     <button class="chip" id="open-share" title="Share this app">Share</button>
     <span class="badge" id="session-badge">Ready</span>
@@ -754,7 +754,7 @@ body {
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const APP_VERSION = "1.13";
+const APP_VERSION = "1.14";
 const defaults = {
   stances: ["Front stance", "Back stance", "Walking stance", "Horse stance", "Cat stance"],
   blocks:  ["Low block", "High block", "Inside block", "Outside block", "Knife hand block", "X block", "Pressing block"],
@@ -1736,9 +1736,11 @@ el("nav-again").addEventListener("click", () => appMode === "forms" ? jumpTo(ste
 el("nav-next").addEventListener("click", () => appMode === "forms" ? jumpTo(stepIndex) : jumpRandom(histPos + 1));
 el("nav-restart").addEventListener("click", () => appMode === "forms" ? jumpTo(0) : restartRandom());
 
+let replayedFromNav = false;
 function startDrill() {
   if (running) return;
   if (appMode === "random" && !poolReady()) { idleHint.hidden = false; idleHint.textContent = "Pick at least one stance and one technique."; return; }
+  replayedFromNav = replayOnPlay;
   if (appMode === "forms") {
     if (replayOnPlay) stepIndex = Math.max(0, stepIndex - 1);
     if (stepIndex >= activeSteps(forms[formIndex]).length) stepIndex = 0;
@@ -1755,7 +1757,25 @@ function startDrill() {
   playIcon.innerHTML = '<rect x="5" y="4" width="4" height="16"/><rect x="15" y="4" width="4" height="16"/>';
   playBtn.setAttribute("aria-label", "Stop drill");
   media.start();
+  // Forms: a spoken countdown from the start of the form so you can get to the ready position.
+  if (appMode === "forms" && stepIndex === 0 && !replayedFromNav) { countdownThen(tick); return; }
   tick();
+}
+
+function countdownThen(next) {
+  const f = forms[formIndex];
+  const n = 5;
+  const prevStance = lineStance.textContent;
+  lineLeg.textContent = `${f.name}  ·  get ready`;
+  let i = n;
+  const step = () => {
+    if (!running) return;
+    if (i === 0) { lineTech.textContent = "Begin"; speak("Begin", () => { if (running) next(); }); return; }
+    lineTech.textContent = String(i);
+    flashLines();
+    speak(String(i), () => { if (!running) return; i--; timer = setTimeout(step, 450); });
+  };
+  speak(`${f.name.replace(/.*·\s*/, "")}. Ready position. Starting in`, step);
 }
 
 function stopDrill() {
