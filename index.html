@@ -530,7 +530,7 @@ body {
 <header class="header">
   <div class="logo"><span class="logo-dot"></span>TKD Drill Caller</div>
   <div class="header-right">
-    <span class="badge" id="version-badge" title="App version">v1.15</span>
+    <span class="badge" id="version-badge" title="App version">v1.16</span>
     <button class="chip" id="open-tutorial" title="Watch the tutorial">Tutorial</button>
     <button class="chip" id="open-share" title="Share this app">Share</button>
     <span class="badge" id="session-badge">Ready</span>
@@ -617,6 +617,7 @@ body {
   <div class="ctrl-row" id="detail-chips" hidden>
     <span class="ctrl-label">Calls</span>
     <button class="chip" data-detail="short">Short</button>
+    <button class="chip" data-detail="standard">Standard</button>
     <button class="chip" data-detail="detailed">Detailed</button>
   </div>
 
@@ -757,7 +758,7 @@ body {
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const APP_VERSION = "1.15";
+const APP_VERSION = "1.16";
 const defaults = {
   stances: ["Front stance", "Back stance", "Walking stance", "Horse stance", "Cat stance"],
   blocks:  ["Low block", "High block", "Inside block", "Outside block", "Knife hand block", "X block", "Pressing block"],
@@ -1337,28 +1338,213 @@ const formDetailed = [
   ],
 ];
 
-const forms = formDefaults.map((f, i) => ({ name: f.name, steps: f.steps.slice(), detailed: formDetailed[i].slice() }));
+
+// Standard calls: the pivot foot and the turn, then stance and technique.
+const formStandard = [
+  [ // Taegeuk 1
+    "Pivot on the right foot, turn 90 left. Left walking stance, left low block",
+    "Step forward. Right walking stance, right punch",
+    "Pivot on the left foot, turn 180 right. Right walking stance, right low block",
+    "Step forward. Left walking stance, left punch",
+    "Pivot on the right foot, turn 90 left. Left front stance, left low block",
+    "Same stance. Right reverse punch",
+    "Pivot on the left foot, turn 90 right. Right walking stance, left inside block",
+    "Step forward. Left walking stance, right reverse punch",
+    "Pivot on the right foot, turn 180 left. Left walking stance, right inside block",
+    "Step forward. Right walking stance, left reverse punch",
+    "Pivot on the left foot, turn 90 right. Right front stance, right low block",
+    "Same stance. Left reverse punch",
+    "Pivot on the right foot, turn 90 left. Left walking stance, left high block",
+    "Right front kick. Land right walking stance, right punch",
+    "Pivot on the left foot, turn 180 right. Right walking stance, right high block",
+    "Left front kick. Land left walking stance, left punch",
+    "Pivot on the right foot, turn 90 right. Left front stance, left low block",
+    "Step forward. Right front stance, right punch. Kihap",
+    "Pivot on the right foot, turn 180 left. Ready stance",
+  ],
+  [ // Taegeuk 2
+    "Pivot on the right foot, turn 90 left. Left walking stance, left low block",
+    "Step forward. Right front stance, right punch",
+    "Pivot on the left foot, turn 180 right. Right walking stance, right low block",
+    "Step forward. Left front stance, left punch",
+    "Pivot on the right foot, turn 90 left. Left walking stance, right inside block",
+    "Step forward. Right walking stance, left inside block",
+    "Pivot on the right foot, turn 90 left. Left walking stance, left low block",
+    "Right front kick. Land right front stance, right high punch",
+    "Pivot on the left foot, turn 180 right. Right walking stance, right low block",
+    "Left front kick. Land left front stance, left high punch",
+    "Pivot on the right foot, turn 90 left. Left walking stance, left high block",
+    "Step forward. Right walking stance, right high block",
+    "Pivot on the right foot, turn 270 left. Left walking stance, right inside block",
+    "Pivot on the left foot, turn 180 right. Right walking stance, left inside block",
+    "Pivot on the right foot, turn 90 left. Left walking stance, left low block",
+    "Right front kick. Land right walking stance, right punch",
+    "Left front kick. Land left walking stance, left punch",
+    "Right front kick. Land right walking stance, right punch. Kihap",
+    "Pivot on the right foot, turn 180 left. Ready stance",
+  ],
+  [ // Taegeuk 3
+    "Pivot on the right foot, turn 90 left. Left walking stance, left low block",
+    "Right front kick. Land right front stance, double punch, right then left",
+    "Pivot on the left foot, turn 180 right. Right walking stance, right low block",
+    "Left front kick. Land left front stance, double punch, left then right",
+    "Pivot on the right foot, turn 90 left. Left walking stance, right knife hand strike to the neck",
+    "Step forward. Right walking stance, left knife hand strike to the neck",
+    "Pivot on the right foot, turn 90 left. Back stance, left foot forward, left knife hand block",
+    "Shift forward. Left front stance, right reverse punch",
+    "Pivot on the left foot, turn 180 right. Back stance, right foot forward, right knife hand block",
+    "Shift forward. Right front stance, left reverse punch",
+    "Pivot on the right foot, turn 90 left. Left walking stance, right inside block",
+    "Step forward. Right walking stance, left inside block",
+    "Pivot on the right foot, turn 270 left. Left walking stance, left low block",
+    "Right front kick. Land right front stance, double punch, right then left",
+    "Pivot on the left foot, turn 180 right. Right walking stance, right low block",
+    "Left front kick. Land left front stance, double punch, left then right",
+    "Pivot on the right foot, turn 90 left. Left walking stance, left low block, right reverse punch",
+    "Step forward. Right walking stance, right low block, left reverse punch",
+    "Left front kick. Land left walking stance, left low block, right reverse punch",
+    "Right front kick. Land right walking stance, right low block, left reverse punch. Kihap",
+    "Pivot on the right foot, turn 180 left. Ready stance",
+  ],
+  [ // Taegeuk 4
+    "Pivot on the right foot, turn 90 left. Back stance, left foot forward, double knife hand block",
+    "Step forward. Right front stance, right spear hand",
+    "Pivot on the left foot, turn 180 right. Back stance, right foot forward, double knife hand block",
+    "Step forward. Left front stance, left spear hand",
+    "Pivot on the right foot, turn 90 left. Left front stance, left high knife hand block, right knife hand strike to the neck",
+    "Right front kick. Land right front stance, left reverse punch",
+    "Left side kick, then right side kick. Land back stance, right foot forward, double knife hand block",
+    "Pivot on the right foot, turn 270 left. Back stance, left foot forward, left outside block",
+    "Right front kick, bring it back. Same back stance, right inside block",
+    "Pivot on both feet, turn 180 right. Back stance, right foot forward, right outside block",
+    "Left front kick, bring it back. Same back stance, left inside block",
+    "Pivot on the right foot, turn 90 left. Left front stance, left high knife hand block, right knife hand strike to the neck",
+    "Right front kick. Land right front stance, right backfist",
+    "Pivot on the right foot, turn 90 left. Left walking stance, left inside block, right reverse punch",
+    "Pivot on the left foot, turn 180 right. Right walking stance, right inside block, left reverse punch",
+    "Pivot on the right foot, turn 90 left. Left front stance, left inside block, double punch, right then left",
+    "Step forward. Right front stance, right inside block, double punch, left then right. Kihap",
+    "Pivot on the right foot, turn 180 left. Ready stance",
+  ],
+  [ // Taegeuk 5
+    "Pivot on the right foot, turn 90 left. Left front stance, left low block",
+    "Pull the left foot in, feet together. Left hammer fist, downward",
+    "Step the right foot out, turn 180 right. Right front stance, right low block",
+    "Pull the right foot in, feet together. Right hammer fist, downward",
+    "Step the left foot out, turn 90 left. Left front stance, left inside block, then right inside block",
+    "Right front kick. Land right front stance, right backfist, then left inside block",
+    "Left front kick. Land left front stance, left backfist, then right inside block",
+    "Step forward. Right front stance, right backfist. Kihap",
+    "Pivot on the right foot, turn 270 left. Back stance, left foot forward, left knife hand block",
+    "Step forward. Right front stance, right elbow across",
+    "Pivot on the left foot, turn 180 right. Back stance, right foot forward, right knife hand block",
+    "Step forward. Left front stance, left elbow across",
+    "Pivot on the right foot, turn 90 left. Left front stance, left low block, then right inside block",
+    "Right front kick. Land right front stance, right low block, then left inside block",
+    "Pivot on the right foot, turn 90 left. Left front stance, left high block",
+    "Right side kick. Land right front stance, left elbow to the palm",
+    "Pivot on the left foot, turn 180 right. Right front stance, right high block",
+    "Left side kick. Land left front stance, right elbow to the palm",
+    "Pivot on the right foot, turn 90 left. Left front stance, left low block, then right inside block",
+    "Right front kick, jump forward. Cross stance, right backfist. Kihap",
+    "Pivot, turn 180 left. Ready stance",
+  ],
+  [ // Taegeuk 6
+    "Pivot on the right foot, turn 90 left. Left front stance, left low block",
+    "Right front kick, bring it back. Back stance, left foot forward, right outside block",
+    "Pivot on the left foot, turn 180 right. Right front stance, right low block",
+    "Left front kick, bring it back. Back stance, right foot forward, left outside block",
+    "Pivot on the right foot, turn 90 left. Left front stance, right knife hand high block",
+    "Right turning kick",
+    "Set the foot down, turn 90 left. Left front stance, left high outside block, right reverse punch",
+    "Right front kick. Land right front stance, left reverse punch",
+    "Pivot on the left foot, turn 180 right. Right front stance, right high outside block, left reverse punch",
+    "Left front kick. Land left front stance, right reverse punch",
+    "Bring the left foot in, turn 90 left to the front. Parallel stance, double low block, slowly",
+    "Step forward. Right front stance, left knife hand high block",
+    "Left turning kick",
+    "Set the foot down, turn 270 right. Right front stance, right low block",
+    "Left front kick, bring it back. Back stance, right foot forward, left outside block",
+    "Pivot on the right foot, turn 180 left. Left front stance, left low block",
+    "Right front kick, bring it back. Back stance, left foot forward, right outside block",
+    "Pivot on the left foot, turn 90 left to the front. Back stance, left foot forward, double knife hand block",
+    "Step back. Back stance, right foot forward, double knife hand block",
+    "Step back. Left front stance, left palm block, right reverse punch",
+    "Step back. Right front stance, right palm block, left reverse punch",
+    "Bring the left foot in. Ready stance",
+  ],
+  [ // Taegeuk 7
+    "Pivot on the right foot, turn 90 left. Cat stance, left foot forward, right palm block",
+    "Right front kick, bring it back. Same cat stance, left inside block",
+    "Pivot on the left foot, turn 180 right. Cat stance, right foot forward, left palm block",
+    "Left front kick, bring it back. Same cat stance, right inside block",
+    "Pivot on the right foot, turn 90 left. Back stance, left foot forward, double knife hand low block",
+    "Step forward. Back stance, right foot forward, double knife hand low block",
+    "Pivot on the right foot, turn 90 left. Cat stance, left foot forward, left palm block, then right backfist",
+    "Pivot on the left foot, turn 180 right. Cat stance, right foot forward, right palm block, then left backfist",
+    "Pivot on the right foot, turn 90 left, feet together. Covered fist at the chin, slowly",
+    "Step forward. Left front stance, scissors block, then switch",
+    "Step forward. Right front stance, scissors block, then switch",
+    "Pivot on the right foot, turn 270 left. Left front stance, wedge block",
+    "Right knee strike, jump forward. Cross stance, double upper cut. Step the left foot back, right front stance, low X block",
+    "Pivot on the left foot, turn 180 right. Right front stance, wedge block",
+    "Left knee strike, jump forward. Cross stance, double upper cut. Step the right foot back, left front stance, low X block",
+    "Pivot on the right foot, turn 90 left. Left walking stance, left backfist, sideways",
+    "Right crescent kick to the palm. Land horse stance, right elbow across",
+    "Pivot on the right foot, bring the left foot up. Right walking stance, right backfist, sideways",
+    "Left crescent kick to the palm. Land horse stance, left elbow across",
+    "Horse stance, left knife hand side block",
+    "Step the right foot across. Horse stance, right side punch. Kihap",
+    "Bring the left foot back, turn to the front. Ready stance",
+  ],
+  [ // Taegeuk 8
+    "Step forward. Back stance, left foot forward, augmented outside block. Shift to left front stance, right reverse punch",
+    "Jump front kick. Kihap. Land left front stance, left inside block, double punch, right then left",
+    "Step forward. Right front stance, right punch",
+    "Pivot on the right foot, turn 90 left. Right front stance, right single mountain block",
+    "Pivot on both feet, turn 180. Left front stance, right upper cut",
+    "Cross step, turn 180. Left front stance, left single mountain block",
+    "Pivot on both feet, turn 180. Right front stance, left upper cut",
+    "Pivot on the left foot, turn 90 left to the front. Back stance, left foot forward, double knife hand block. Shift to left front stance, right reverse punch",
+    "Right front kick, bring it back, step back. Cat stance, right foot forward, right palm block",
+    "Pivot on the right foot, turn 90 left. Cat stance, left foot forward, double knife hand block",
+    "Left front kick. Land left front stance, right reverse punch. Pull back to cat stance, left palm block",
+    "Pivot on the left foot, turn 180 right. Cat stance, right foot forward, double knife hand block",
+    "Right front kick. Land right front stance, left reverse punch. Pull back to cat stance, right palm block",
+    "Pivot on the left foot, turn 90 right. Back stance, right foot forward, double knife hand low block",
+    "Left front kick, then right jump front kick. Land right front stance, right inside block, left reverse punch. Kihap",
+    "Pivot on the right foot, turn 270 left. Back stance, left foot forward, left knife hand block. Shift to left front stance: right elbow, right backfist, left punch",
+    "Pivot on the left foot, turn 180 right. Back stance, right foot forward, right knife hand block. Shift to right front stance: left elbow, left backfist, right punch",
+    "Bring the left foot in, turn to the front. Ready stance",
+  ],
+];
+
+const forms = formDefaults.map((f, i) => ({ name: f.name, steps: f.steps.slice(), standard: formStandard[i].slice(), detailed: formDetailed[i].slice() }));
+const FORMS_STD_KEY = "tkd-drill-forms-standard-v1";
 const FORMS_KEY = "tkd-drill-forms-v1";
 const FORMS_DETAIL_KEY = "tkd-drill-forms-detailed-v1";
 const DETAIL_KEY = "tkd-drill-detail-level";
-let detailLevel = "short"; // "short" | "detailed"
-try { detailLevel = localStorage.getItem(DETAIL_KEY) === "detailed" ? "detailed" : "short"; } catch (e) {}
+let detailLevel = "standard"; // "short" | "standard" | "detailed"
+try { const d = localStorage.getItem(DETAIL_KEY); if (d === "short" || d === "detailed") detailLevel = d; } catch (e) {}
 function loadForms() {
   try {
     const saved = JSON.parse(localStorage.getItem(FORMS_KEY) || "null");
     if (Array.isArray(saved)) saved.forEach((steps, i) => { if (forms[i] && Array.isArray(steps) && steps.length) forms[i].steps = steps; });
     const savedD = JSON.parse(localStorage.getItem(FORMS_DETAIL_KEY) || "null");
     if (Array.isArray(savedD)) savedD.forEach((steps, i) => { if (forms[i] && Array.isArray(steps) && steps.length) forms[i].detailed = steps; });
+    const savedS = JSON.parse(localStorage.getItem(FORMS_STD_KEY) || "null");
+    if (Array.isArray(savedS)) savedS.forEach((steps, i) => { if (forms[i] && Array.isArray(steps) && steps.length) forms[i].standard = steps; });
   } catch (e) {}
 }
 function saveForms() {
   try {
     localStorage.setItem(FORMS_KEY, JSON.stringify(forms.map(f => f.steps)));
     localStorage.setItem(FORMS_DETAIL_KEY, JSON.stringify(forms.map(f => f.detailed)));
+    localStorage.setItem(FORMS_STD_KEY, JSON.stringify(forms.map(f => f.standard)));
   } catch (e) {}
 }
 // The step list currently in use for a form
-function activeSteps(f) { return detailLevel === "detailed" ? f.detailed : f.steps; }
+function activeSteps(f) { return detailLevel === "detailed" ? f.detailed : detailLevel === "standard" ? f.standard : f.steps; }
 loadForms();
 
 let appMode = "random";
@@ -1737,7 +1923,13 @@ el("step-nav").addEventListener("click", e => { const b = e.target.closest("butt
 el("nav-back").addEventListener("click", () => appMode === "forms" ? jumpTo(stepIndex - 2) : jumpRandom(histPos - 1));
 el("nav-again").addEventListener("click", () => appMode === "forms" ? jumpTo(stepIndex - 1) : jumpRandom(Math.max(0, histPos)));
 el("nav-next").addEventListener("click", () => appMode === "forms" ? jumpTo(stepIndex) : jumpRandom(histPos + 1));
-el("nav-restart").addEventListener("click", () => appMode === "forms" ? jumpTo(0) : restartRandom());
+el("nav-restart").addEventListener("click", () => {
+  if (appMode !== "forms") { restartRandom(); return; }
+  interrupt();
+  stepIndex = 0; replayOnPlay = false;
+  if (running) { countdownThen(tick); }
+  else { running = true; playBtn.classList.add("running"); playIcon.innerHTML = '<rect x="5" y="4" width="4" height="16"/><rect x="15" y="4" width="4" height="16"/>'; playBtn.setAttribute("aria-label", "Stop drill"); idleHint.hidden = true; stepBar.hidden = false; media.start(); countdownThen(tick); }
+});
 
 let replayedFromNav = false;
 function startDrill() {
@@ -2132,14 +2324,14 @@ function openEditor() {
 }
 function commitEditor() {
   const lines = formText.value.split("\n").map(s => s.trim()).filter(Boolean);
-  if (lines.length) { if (detailLevel === "detailed") forms[formIndex].detailed = lines; else forms[formIndex].steps = lines; saveForms(); }
+  if (lines.length) { if (detailLevel === "detailed") forms[formIndex].detailed = lines; else if (detailLevel === "standard") forms[formIndex].standard = lines; else forms[formIndex].steps = lines; saveForms(); }
   editor.hidden = true;
   applyMode();
 }
 el("open-editor").addEventListener("click", openEditor);
 el("close-editor").addEventListener("click", commitEditor);
 el("reset-form").addEventListener("click", () => {
-  formText.value = (detailLevel === "detailed" ? formDetailed[formIndex] : formDefaults[formIndex].steps).join("\n");
+  formText.value = (detailLevel === "detailed" ? formDetailed[formIndex] : detailLevel === "standard" ? formStandard[formIndex] : formDefaults[formIndex].steps).join("\n");
 });
 
 // Share popup: QR code drawn from the page's own address, so it works wherever the app is hosted.
