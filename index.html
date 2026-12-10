@@ -432,6 +432,10 @@ body {
 .pop-text { font-size: 0.95rem; line-height: 1.6; color: var(--fg); max-width: 60ch; }
 .pop-editor { min-height: 180px; }
 
+.pop-video { width: min(960px, 100%); }
+.pop-video video { width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: #000; display: block; }
+.muted-note { font-size: 0.8rem; color: var(--fg-muted); }
+
 .share-body { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
 .qr-wrap {
   background: #ffffff; padding: 12px; border-radius: 8px; flex: 0 0 auto;
@@ -504,7 +508,8 @@ body {
 <header class="header">
   <div class="logo"><span class="logo-dot"></span>TKD Drill Caller</div>
   <div class="header-right">
-    <span class="badge" id="version-badge" title="App version">v1.4</span>
+    <span class="badge" id="version-badge" title="App version">v1.5</span>
+    <button class="chip" id="open-tutorial" title="Watch the tutorial">Tutorial</button>
     <button class="chip" id="open-share" title="Share this app">Share</button>
     <span class="badge" id="session-badge">Ready</span>
   </div>
@@ -654,6 +659,19 @@ body {
   </div>
 </div>
 
+<div class="pop-backdrop" id="tutorial-pop" hidden>
+  <div class="pop pop-video" role="dialog" aria-labelledby="tutorial-title">
+    <div class="pop-head">
+      <span class="pop-title" id="tutorial-title">How it works</span>
+      <button class="done-btn" id="tutorial-close">Close</button>
+    </div>
+    <video id="tutorial-video" controls playsinline preload="none" poster="tutorial-poster.jpg">
+      <source src="tutorial.mp4" type="video/mp4">
+    </video>
+    <p class="muted-note">Two minutes and fifty seconds. Covers random mode, kicks, the technique pool, Taegeuk forms and sharing.</p>
+  </div>
+</div>
+
 <div class="pop-backdrop" id="share-pop" hidden>
   <div class="pop" role="dialog" aria-labelledby="share-title">
     <div class="pop-head">
@@ -695,7 +713,7 @@ body {
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const APP_VERSION = "1.4";
+const APP_VERSION = "1.5";
 const defaults = {
   stances: ["Front stance", "Back stance", "Walking stance", "Horse stance", "Cat stance"],
   blocks:  ["Low block", "High block", "Inside block", "Outside block", "Knife hand block", "X block", "Pressing block"],
@@ -2078,6 +2096,13 @@ el("open-share").addEventListener("click", () => {
   sharePop.hidden = false;
 });
 el("share-close").addEventListener("click", () => { sharePop.hidden = true; });
+
+// Tutorial video
+const tutPop = el("tutorial-pop"), tutVideo = el("tutorial-video");
+function closeTutorial() { tutVideo.pause(); tutPop.hidden = true; }
+el("open-tutorial").addEventListener("click", () => { stopDrill(); tutPop.hidden = false; });
+el("tutorial-close").addEventListener("click", closeTutorial);
+tutPop.addEventListener("click", e => { if (e.target === tutPop) closeTutorial(); });
 sharePop.addEventListener("click", e => { if (e.target === sharePop) sharePop.hidden = true; });
 el("copy-url").addEventListener("click", () => {
   const btn = el("copy-url");
@@ -2136,11 +2161,12 @@ el("hand-chips").addEventListener("click", e => {
 })();
 
 document.addEventListener("keydown", e => {
+  if (e.code === "Escape" && !tutPop.hidden) { closeTutorial(); return; }
   if (e.code === "Escape" && !sharePop.hidden) { sharePop.hidden = true; return; }
   if (e.code === "Escape" && !infoPop.hidden) { closeInfo(); return; }
   if (e.code === "Escape" && !picker.hidden) { picker.hidden = true; return; }
   if (e.code === "Escape" && !editor.hidden) { commitEditor(); return; }
-  const free = e.target === document.body && picker.hidden && editor.hidden && infoPop.hidden && sharePop.hidden;
+  const free = e.target === document.body && picker.hidden && editor.hidden && infoPop.hidden && sharePop.hidden && tutPop.hidden;
   if (free && e.code === "ArrowLeft") { e.preventDefault(); appMode === "forms" ? jumpTo(stepIndex - 2) : jumpRandom(histPos - 1); return; }
   if (free && e.code === "ArrowRight") { e.preventDefault(); appMode === "forms" ? jumpTo(stepIndex) : jumpRandom(histPos + 1); return; }
   if (e.code === "Space" && free) {

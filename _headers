@@ -4,3 +4,5 @@
   Cache-Control: no-cache
 /
   Cache-Control: no-cache
+/tutorial.mp4
+  Cache-Control: public, max-age=86400
