@@ -497,6 +497,9 @@ body {
   font-size: 0.85rem;
 }
 
+.install-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+#install-text b { font-weight: 600; }
+
 .no-speech-warn {
   font-size: 0.75rem; color: var(--fg-muted); text-align: center;
   padding: 8px; background: var(--chip-bg); border-radius: 6px; margin-top: 10px;
@@ -508,12 +511,20 @@ body {
 <header class="header">
   <div class="logo"><span class="logo-dot"></span>TKD Drill Caller</div>
   <div class="header-right">
-    <span class="badge" id="version-badge" title="App version">v1.5</span>
+    <span class="badge" id="version-badge" title="App version">v1.6</span>
     <button class="chip" id="open-tutorial" title="Watch the tutorial">Tutorial</button>
     <button class="chip" id="open-share" title="Share this app">Share</button>
     <span class="badge" id="session-badge">Ready</span>
   </div>
 </header>
+
+<div class="update-banner" id="install-banner" hidden>
+  <span id="install-text">Put TKD Drill on your home screen.</span>
+  <span class="install-actions">
+    <button class="done-btn" id="install-btn">Install</button>
+    <button class="link-btn" id="install-dismiss">Not now</button>
+  </span>
+</div>
 
 <div class="update-banner" id="update-banner" hidden>
   <span id="update-text">A newer version is ready.</span>
@@ -688,8 +699,8 @@ body {
         </div>
         <h4>Put it on your phone like an app</h4>
         <ul>
-          <li><strong>iPhone:</strong> open the link in Safari, tap the Share button, then "Add to Home Screen".</li>
-          <li><strong>Android:</strong> open the link in Chrome, tap the menu (three dots), then "Add to Home screen".</li>
+          <li><strong>Android:</strong> open the link and tap <strong>Install</strong> when the app offers it.</li>
+          <li><strong>iPhone:</strong> open the link in Safari, tap the Share button, then "Add to Home Screen". Apple doesn't allow a one-tap install.</li>
         </ul>
         <p class="muted">Updates arrive automatically: the link always opens the newest version.</p>
       </div>
@@ -713,7 +724,7 @@ body {
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const APP_VERSION = "1.5";
+const APP_VERSION = "1.6";
 const defaults = {
   stances: ["Front stance", "Back stance", "Walking stance", "Horse stance", "Cat stance"],
   blocks:  ["Low block", "High block", "Inside block", "Outside block", "Knife hand block", "X block", "Pressing block"],
@@ -2134,6 +2145,41 @@ el("hand-chips").addEventListener("click", e => {
   callSide = sideMode !== "off";
   el("hand-chips").querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === b));
 });
+
+// Install: Android and desktop Chrome offer a one-tap install prompt. iPhone cannot,
+// so it gets the two steps on screen instead. Nothing shows once the app is installed.
+(function () {
+  const banner = el("install-banner"), text = el("install-text"), btn = el("install-btn");
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (standalone) return;
+  let dismissed = false;
+  try { dismissed = localStorage.getItem("tkd-drill-install-dismissed") === "1"; } catch (e) {}
+  if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
+  let deferred = null;
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault(); deferred = e;
+    if (dismissed) return;
+    text.innerHTML = "Install <b>TKD Drill</b> on this phone. One tap, no app store.";
+    btn.hidden = false; banner.hidden = false;
+  });
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.MSStream;
+  if (isIOS && !dismissed) {
+    const safari = /Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+    text.innerHTML = safari
+      ? "To install: tap the <b>Share</b> button below, then <b>Add to Home Screen</b>."
+      : "To install: open this page in <b>Safari</b>, tap Share, then Add to Home Screen.";
+    btn.hidden = true; banner.hidden = false;
+  }
+  btn.addEventListener("click", async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    const r = await deferred.userChoice.catch(() => null);
+    deferred = null;
+    if (r && r.outcome === "accepted") banner.hidden = true;
+  });
+  el("install-dismiss").addEventListener("click", () => { banner.hidden = true; try { localStorage.setItem("tkd-drill-install-dismissed", "1"); } catch (e) {} });
+  window.addEventListener("appinstalled", () => { banner.hidden = true; });
+})();
 
 // Update check: compare the version baked into this page with version.json on the server.
 // Runs on load, when the app comes back to the foreground, and every 10 minutes.
