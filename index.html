@@ -528,7 +528,7 @@ body {
 <header class="header">
   <div class="logo"><span class="logo-dot"></span>TKD Drill Caller</div>
   <div class="header-right">
-    <span class="badge" id="version-badge" title="App version">v1.12</span>
+    <span class="badge" id="version-badge" title="App version">v1.13</span>
     <button class="chip" id="open-tutorial" title="Watch the tutorial">Tutorial</button>
     <button class="chip" id="open-share" title="Share this app">Share</button>
     <span class="badge" id="session-badge">Ready</span>
@@ -732,6 +732,7 @@ body {
           <li><strong>iPhone:</strong> Apple allows no install button, so in Safari tap the Share button, then "Add to Home Screen".</li>
         </ul>
         <p class="muted">Updates arrive automatically: the link always opens the newest version.</p>
+        <p class="muted"><strong>Smartwatch or earbuds:</strong> while a drill is running, the media controls on your watch, earbuds or lock screen pause, resume, skip and go back.</p>
       </div>
     </div>
   </div>
@@ -753,7 +754,7 @@ body {
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const APP_VERSION = "1.12";
+const APP_VERSION = "1.13";
 const defaults = {
   stances: ["Front stance", "Back stance", "Walking stance", "Horse stance", "Cat stance"],
   blocks:  ["Low block", "High block", "Inside block", "Outside block", "Knife hand block", "X block", "Pressing block"],
@@ -1588,6 +1589,7 @@ function show(c, onDone) {
   lineStance.textContent = t.stance;
   lineTech.textContent = t.tech;
   lineSide.textContent = "";
+  media.update(t.tech, t.stance);
   speak(t.spoken, onDone);
 }
 
@@ -1603,6 +1605,7 @@ function showStep(i, onDone) {
   lineLeg.textContent = `${f.name}  ·  ${i + 1} of ${total}`;
   lineTech.textContent = steps[i];
   stepBarFill.style.width = `${((i + 1) / total) * 100}%`;
+  media.update(steps[i], `${f.name} · ${i + 1} of ${total}`);
   speak(steps[i], onDone);
 }
 
@@ -1751,6 +1754,7 @@ function startDrill() {
   playBtn.classList.add("running");
   playIcon.innerHTML = '<rect x="5" y="4" width="4" height="16"/><rect x="15" y="4" width="4" height="16"/>';
   playBtn.setAttribute("aria-label", "Stop drill");
+  media.start();
   tick();
 }
 
@@ -1766,6 +1770,7 @@ function stopDrill() {
   playIcon.innerHTML = '<polygon points="5,3 19,12 5,21"/>';
   playBtn.setAttribute("aria-label", "Start drill");
   sessionBadge.textContent = `${count} done`;
+  media.stop();
 }
 
 playBtn.addEventListener("click", () => running ? stopDrill() : startDrill());
@@ -2254,6 +2259,49 @@ el("hand-chips").addEventListener("click", e => {
   });
   el("install-dismiss").addEventListener("click", () => { banner.hidden = true; try { localStorage.setItem("tkd-drill-install-dismissed", String(Date.now())); } catch (e) {} });
   window.addEventListener("appinstalled", () => { banner.hidden = true; });
+})();
+
+// Watch / headset / lock-screen controls. The app registers as a media player while a drill
+// runs, so a Galaxy Watch (or any Wear OS watch, car display or earbud buttons) shows
+// TKD Drill Caller with play, pause, next and back. A near-silent loop keeps the session
+// alive, which also lets the drill keep going with the phone screen off.
+const media = (function () {
+  if (!("mediaSession" in navigator)) return { start() {}, stop() {}, update() {} };
+  let audio = null;
+  function makeLoop() {
+    const sr = 8000, secs = 12, n = sr * secs;
+    const buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+    const str = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+    str(0, "RIFF"); v.setUint32(4, 36 + n, true); str(8, "WAVE"); str(12, "fmt "); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr, true);
+    v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, "data"); v.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) v.setUint8(44 + i, 128 + ((i % 97) === 0 ? 1 : 0)); // not perfectly silent
+    const a = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" })));
+    a.loop = true; a.volume = 0.01; a.setAttribute("playsinline", ""); return a;
+  }
+  const art = [{ src: "icon-512.png", sizes: "512x512", type: "image/png" }, { src: "icon-192.png", sizes: "192x192", type: "image/png" }];
+  function update(title, subtitle) {
+    try { navigator.mediaSession.metadata = new MediaMetadata({ title: title || "TKD Drill Caller", artist: subtitle || "Drill", album: "TKD Drill Caller", artwork: art }); } catch (e) {}
+  }
+  function start() {
+    if (!audio) audio = makeLoop();
+    audio.play().catch(() => {});
+    navigator.mediaSession.playbackState = "playing";
+    update(lineTech.textContent || "Drill", lineStance.textContent || lineLeg.textContent);
+  }
+  function stop() {
+    if (audio) audio.pause();
+    navigator.mediaSession.playbackState = "paused";
+  }
+  const set = (k, f) => { try { navigator.mediaSession.setActionHandler(k, f); } catch (e) {} };
+  set("play", () => { if (!running) startDrill(); });
+  set("pause", () => { if (running) stopDrill(); });
+  set("stop", () => { if (running) stopDrill(); });
+  set("nexttrack", () => { appMode === "forms" ? jumpTo(stepIndex) : jumpRandom(histPos + 1); });
+  set("previoustrack", () => { appMode === "forms" ? jumpTo(stepIndex - 2) : jumpRandom(histPos - 1); });
+  set("seekforward", () => { appMode === "forms" ? jumpTo(stepIndex) : jumpRandom(histPos + 1); });
+  set("seekbackward", () => { appMode === "forms" ? jumpTo(stepIndex - 1) : jumpRandom(Math.max(0, histPos)); });
+  return { start, stop, update };
 })();
 
 // Update check: compare the version baked into this page with version.json on the server.
