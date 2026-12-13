@@ -530,7 +530,7 @@ body {
 <header class="header">
   <div class="logo"><span class="logo-dot"></span>TKD Drill Caller</div>
   <div class="header-right">
-    <span class="badge" id="version-badge" title="App version">v1.16</span>
+    <span class="badge" id="version-badge" title="App version">v1.17</span>
     <button class="chip" id="open-tutorial" title="Watch the tutorial">Tutorial</button>
     <button class="chip" id="open-share" title="Share this app">Share</button>
     <span class="badge" id="session-badge">Ready</span>
@@ -736,7 +736,7 @@ body {
           <li><strong>iPhone:</strong> Apple allows no install button, so in Safari tap the Share button, then "Add to Home Screen".</li>
         </ul>
         <p class="muted">Updates arrive automatically: the link always opens the newest version.</p>
-        <p class="muted"><strong>Smartwatch or earbuds:</strong> while a drill is running, the media controls on your watch, earbuds or lock screen pause, resume, skip and go back.</p>
+        <p class="muted"><strong>Smartwatch or earbuds:</strong> while a drill is running, the media controls on your watch, earbuds or lock screen pause, resume, skip and go back. Tap Back twice quickly to restart.</p>
       </div>
     </div>
   </div>
@@ -758,7 +758,7 @@ body {
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const APP_VERSION = "1.16";
+const APP_VERSION = "1.17";
 const defaults = {
   stances: ["Front stance", "Back stance", "Walking stance", "Horse stance", "Cat stance"],
   blocks:  ["Low block", "High block", "Inside block", "Outside block", "Knife hand block", "X block", "Pressing block"],
@@ -2513,7 +2513,14 @@ const media = (function () {
   set("pause", () => { if (running) stopDrill(); });
   set("stop", () => { if (running) stopDrill(); });
   set("nexttrack", () => { appMode === "forms" ? jumpTo(stepIndex) : jumpRandom(histPos + 1); });
-  set("previoustrack", () => { appMode === "forms" ? jumpTo(stepIndex - 2) : jumpRandom(histPos - 1); });
+  // Back once: previous step. Back twice within 1.2 s: restart (watches have no restart button).
+  let lastBack = 0;
+  set("previoustrack", () => {
+    const now = Date.now();
+    if (now - lastBack < 1200) { lastBack = 0; el("nav-restart").click(); return; }
+    lastBack = now;
+    appMode === "forms" ? jumpTo(stepIndex - 2) : jumpRandom(histPos - 1);
+  });
   set("seekforward", () => { appMode === "forms" ? jumpTo(stepIndex) : jumpRandom(histPos + 1); });
   set("seekbackward", () => { appMode === "forms" ? jumpTo(stepIndex - 1) : jumpRandom(Math.max(0, histPos)); });
   return { start, stop, update };
