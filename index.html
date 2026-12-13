@@ -530,7 +530,7 @@ body {
 <header class="header">
   <div class="logo"><span class="logo-dot"></span>TKD Drill Caller</div>
   <div class="header-right">
-    <span class="badge" id="version-badge" title="App version">v1.17</span>
+    <span class="badge" id="version-badge" title="App version">v1.18</span>
     <button class="chip" id="open-tutorial" title="Watch the tutorial">Tutorial</button>
     <button class="chip" id="open-share" title="Share this app">Share</button>
     <span class="badge" id="session-badge">Ready</span>
@@ -758,7 +758,7 @@ body {
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const APP_VERSION = "1.17";
+const APP_VERSION = "1.18";
 const defaults = {
   stances: ["Front stance", "Back stance", "Walking stance", "Horse stance", "Cat stance"],
   blocks:  ["Low block", "High block", "Inside block", "Outside block", "Knife hand block", "X block", "Pressing block"],
@@ -1959,8 +1959,7 @@ function startDrill() {
 
 function countdownThen(next) {
   const f = forms[formIndex];
-  const n = 5;
-  const prevStance = lineStance.textContent;
+  const n = 3;
   lineLeg.textContent = `${f.name}  ·  get ready`;
   let i = n;
   const step = () => {
